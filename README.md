@@ -17,8 +17,8 @@ To get started with UnrealSharp-Cropout, follow these steps:
 
 1. **Clone the Repository**
 
-2. **Set Up UnrealSharp**:
-    - Clone the UnrealSharp repository into the `Plugins` folder located in the root directory of the UnrealSharp-Cropout project:
+2. **Initialize the UnrealSharp submodule**
+    - Run `git submodule update --init --recursive` from the project root to install the pinned plugin version in `Plugins/UnrealSharp`.
 
 3. **Build and Run the Project**:
     - Open the C++ solution file (`.sln`) located in the project directory.
