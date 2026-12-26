@@ -65,7 +65,8 @@ public partial class AMainMenuGameMode : AGameModeBase
         AIslandGenActor islandGenActor = UGameplayStatics.GetActorOfClass<AIslandGenActor>();
         ASpawner spawner = UGameplayStatics.GetActorOfClass<ASpawner>();
         
-        islandGenActor.InitializeFromSeed(new FRandomStream(0));
+        // MainMenu's island actor is offset so this seed centers the island under the camera orbit.
+        islandGenActor.InitializeFromSeed(new FRandomStream(28139));
         spawner.SpawnRandom();
     }
 }
