@@ -79,7 +79,7 @@ public partial class ACropoutVillager : APawn, IVillager, IResourceInterface
         SystemLibrary.SetTimer(Eat, 24.0f, true);
         
         ChangeJob("Idle");
-        AssignDefaultHat();
+        AssignHair();
         
         base.BeginPlay();
     }
@@ -189,19 +189,24 @@ public partial class ACropoutVillager : APawn, IVillager, IResourceInterface
 
     void ResetJobState()
     {
-        Hat.SetVisibility(false);
+        Hat.SkeletalMesh = null!;
         
         StopJob();
     }
 
-    async void AssignDefaultHat()
+    private async void AssignHair()
     {
-        Random rand = new Random();
-        TSoftObjectPtr<USkeletalMesh> randomHat = AllHairMeshes[rand.Next(0, AllHairMeshes.Count)];
-        
-        USkeletalMesh hat = await randomHat.LoadAsync();
-        Hat.SkeletalMesh = hat;
-        Hat.SetCustomPrimitiveDataFloat(0, rand.Next());
+        if (AllHairMeshes.Count == 0)
+        {
+            return;
+        }
+
+        USkeletalMesh hair = await AllHairMeshes[Random.Shared.Next(AllHairMeshes.Count)].LoadAsync();
+        if (this.IsValid() && hair != null)
+        {
+            Hair.SkeletalMesh = hair;
+            Hair.SetCustomPrimitiveDataFloat(0, MathLibrary.RandomFloat().ToFloat());
+        }
     }
 
     async void AssignVisuals(FJobs jobInfo, int revision)
@@ -251,7 +256,6 @@ public partial class ACropoutVillager : APawn, IVillager, IResourceInterface
        if (jobInfo.Hat.SoftObjectPath.Object is USkeletalMesh hat)
        {
            Hat.SkeletalMesh = hat;
-           Hat.SetVisibility(true);
        }
          
        if (jobInfo.Tool.SoftObjectPath.Object is UStaticMesh tool)
@@ -280,6 +284,11 @@ public partial class ACropoutVillager : APawn, IVillager, IResourceInterface
             // Gathering different resources reuses the same tree. Abort its old task before restarting it.
             controller.BrainComponent?.StopLogic("Villager changed jobs");
             controller.StopMovement();
+            // Gathering and farming share a blackboard. Never reuse the previous job's search.
+            UBlackboardComponent blackboard = AIHelperLibrary.GetBlackboard(controller);
+            blackboard?.ClearValue("Resource Tag");
+            blackboard?.ClearValue("Resource Class");
+            blackboard?.ClearValue("Target");
         }
         
         Quantity = 0;

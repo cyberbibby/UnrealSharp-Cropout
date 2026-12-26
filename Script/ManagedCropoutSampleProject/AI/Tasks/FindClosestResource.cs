@@ -121,6 +121,11 @@ public partial class UFindClosestResource : UCropoutBaseTask
             {
                 break;
             }
+            if (nearestActorItr.ActorHasTag("PlacementMode"))
+            {
+                foundActors.Remove(nearestActorItr);
+                continue;
+            }
             // Rank by distance to the town, but test the route from the villager to the edge of the obstacle.
             nearestActorItr.GetActorBounds(true, out _, out FVector extent);
             FVector searchExtent = extent * 2;

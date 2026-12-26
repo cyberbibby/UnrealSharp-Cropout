@@ -12,6 +12,8 @@ public partial class ACrop : AResource
 {
     public ACrop()
     {
+        // The plot is replanted after harvest, unlike a depletable wild resource.
+        ResourceAmount = -1;
         CooldownTime = 3.0f;
         RequireBuild = false;
     }
@@ -103,16 +105,25 @@ public partial class ACrop : AResource
         PopFarmPlot();
     }
 
-    async void PopFarmPlot()
+    private bool _popInitialized;
+
+    private void PopFarmPlot()
     {
-        UInteractableSettings settings = GetDefault<UInteractableSettings>();
-        UCurveFloat curveFloat = await settings.CropPopCurve.LoadAsync();
-        
-        TDelegate<FOnTimelineFloat> onReceiveTimelineValue = new TDelegate<FOnTimelineFloat>();
-        onReceiveTimelineValue.BindUFunction(this, nameof(OnPopTimelineFloat));
-        
-        Timeline.AddInterpFloat(curveFloat, onReceiveTimelineValue);
-        Timeline.Looping = false;
+        if (!_popInitialized)
+        {
+            UCurveFloat? curve = GetDefault<UInteractableSettings>().CropPopCurve.LoadSynchronous();
+            if (curve == null)
+            {
+                return;
+            }
+
+            TDelegate<FOnTimelineFloat> onPop = new();
+            onPop.BindUFunction(this, nameof(OnPopTimelineFloat));
+            Timeline.AddInterpFloat(curve, onPop);
+            Timeline.Looping = false;
+            _popInitialized = true;
+        }
+
         Timeline.PlayFromStart();
     }
     

@@ -27,20 +27,26 @@ public partial class UInitialFarmingTargetTask : UCropoutBaseTask
     {
         AActor resource = UBTFunctionLibrary.GetBlackboardValueAsActor(this, Key_Resource);
 
-        if (resource == null)
+        if (resource is not ACrop || resource.ActorHasTag("PlacementMode"))
         {
-            UGameplayStatics.GetAllActorsOfClassWithTag(typeof(ACrop), "Ready", out IList<AActor> resources);
-            
-            if (resources.Count == 0)
+            UGameplayStatics.GetAllActorsOfClass(typeof(ACrop), out IList<AActor> crops);
+            var plots = crops.Where(c => !c.ActorHasTag("PlacementMode")).ToList();
+            if (plots.Count == 0)
             {
                 FinishExecute(false);
                 return;
             }
 
-            FVector pawnLocation = controlledPawn.ActorLocation;
-            AActor nearestActor = UGameplayStatics.FindNearestActor(pawnLocation, resources, out float distance);
-            
-            UBTFunctionLibrary.SetBlackboardValueAsObject(this, Key_Resource, nearestActor);
+            var available = plots.Where(c => c.ActorHasTag("Harvest") || c.ActorHasTag("Ready")).ToList();
+            if (available.Count == 0)
+            {
+                // All plots are growing or occupied. Keep the assignment until one opens up.
+                WaitForWork(0.5f, () => ReceiveExecuteAI(ownerController, controlledPawn));
+                return;
+            }
+
+            AActor nearest = UGameplayStatics.FindNearestActor(controlledPawn.ActorLocation, available, out _);
+            UBTFunctionLibrary.SetBlackboardValueAsObject(this, Key_Resource, nearest);
         }
         
         UBTFunctionLibrary.SetBlackboardValueAsClass(this, Key_ResourceClass, typeof(ACrop));
