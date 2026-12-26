@@ -253,6 +253,8 @@ public partial class UCropoutGameInstance : UGameInstance, IGameInstance, IPlaye
     {
         _savePending = false;
         SaveObject.ClearSave();
+        // A fresh run starts the village music again. Continue keeps the current track.
+        _musicPlaying = false;
 
         if (clearSeed)
         {

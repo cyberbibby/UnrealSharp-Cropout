@@ -41,6 +41,15 @@ public partial class ACropoutGameMode : AGameModeBase, IResourceInterface
     
     [UProperty(PropertyFlags.EditDefaultsOnly)]
     public partial USoundControlBus CropoutPianoBus { get; set; }
+
+    [UProperty(PropertyFlags.EditDefaultsOnly)]
+    protected partial USoundControlBus MusicPercBus { get; set; }
+
+    [UProperty(PropertyFlags.EditDefaultsOnly)]
+    protected partial USoundControlBus StringsDelayBus { get; set; }
+
+    [UProperty(PropertyFlags.EditDefaultsOnly)]
+    protected partial USoundBase VillageMusic { get; set; }
     
     [UProperty(PropertyFlags.EditDefaultsOnly)]
     public partial TSubclassOf<ACropoutVillager> VillagerClass { get; set; }
@@ -82,6 +91,11 @@ public partial class ACropoutGameMode : AGameModeBase, IResourceInterface
         AIslandGenActor genActor = UGameplayStatics.GetActorOfClass<AIslandGenActor>();
         genActor.InitializeFromSeed(gameInstance.SaveObject.RandomStream);
         genActor.BindOrExecute(OnGenIslandCompleted);
+
+        UAudioModulationStatics.SetGlobalControlBusMixValue(CropoutPianoBus, 1.0f, 1.0f);
+        UAudioModulationStatics.SetGlobalControlBusMixValue(MusicPercBus, 1.0f, 1.0f);
+        UAudioModulationStatics.SetGlobalControlBusMixValue(StringsDelayBus, 0.0f, 1.0f);
+        gameInstance.PlayMusic(VillageMusic, 1.0f, true);
     }
 
     private void OnGenIslandCompleted()

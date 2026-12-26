@@ -615,9 +615,8 @@ public partial class ACropoutPlayer : APawn, IPlayer
 
     void UpdateZoom()
     {
-        double alpha = CameraZoomCurve.GetFloatValue(_zoomValue).ToDouble();
-        
         _zoomValue = Math.Clamp(_zoomDirection * 0.01f + _zoomValue, 0.0f, 1.0f);
+        double alpha = CameraZoomCurve.GetFloatValue(_zoomValue).ToDouble();
         CameraBoom.TargetArmLength = MathLibrary.Lerp(800, 40000, alpha).ToFloat();
         
         double pitch = MathLibrary.Lerp(-40, -55, alpha);
