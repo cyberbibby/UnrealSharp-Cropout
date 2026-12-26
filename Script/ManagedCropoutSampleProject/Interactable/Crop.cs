@@ -12,6 +12,7 @@ public partial class ACrop : AResource
 {
     public ACrop()
     {
+        OutlineDraw = 1.5f;
         // The plot is replanted after harvest, unlike a depletable wild resource.
         ResourceAmount = -1;
         CooldownTime = 3.0f;

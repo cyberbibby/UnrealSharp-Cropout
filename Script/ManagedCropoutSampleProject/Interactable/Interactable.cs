@@ -144,43 +144,35 @@ public partial class AInteractable : AActor
 
     private void SetupRenderTarget()
     {
-        /*if (!EnableGroundBlend)
+        if (!EnableGroundBlend || OutlineDraw <= 0 || ActorHasTag("PlacementMode"))
         {
             return;
         }
 
         UInteractableSettings settings = GetDefault<UInteractableSettings>();
-        await settings.LoadInteractableSettingsAsync();
-        
-        if (!settings.IsValid)
+        if (settings.RenderTarget.LoadSynchronous() is not { } target ||
+            settings.DrawMaterial.LoadSynchronous() is not { } material)
         {
             return;
         }
-        
-        RenderingLibrary.BeginDrawCanvasToRenderTarget(settings.RenderTarget.Object, 
-            out UCanvas canvas, 
-            out FVector2D size, 
-            out FDrawToRenderTargetContext context);
-        
-        GetActorBounds(false, out FVector origin, out FVector boxExtent);
-        double minXY = double.Min(boxExtent.X, boxExtent.Y) / 10000;
-        minXY *= size.X * OutlineDraw;
-        
-        FVector cachedActorLocation = ActorLocation;
-        cachedActorLocation += 10000;
-        cachedActorLocation /= 20000;
-        cachedActorLocation *= size.X;
-        
-        cachedActorLocation -= new FVector(minXY / 2);
-        FVector2D newOrigin = new FVector2D(cachedActorLocation);
-        
-        canvas.DrawMaterial(settings.DrawMaterial.Object, newOrigin, new FVector2D(minXY, minXY), 
-            new FVector2D(), 
-            FVector2D.One, 
-            0.0f, 
-            new FVector2D(0.5f, 0.5f));
-        
-        RenderingLibrary.EndDrawCanvasToRenderTarget(context);*/
+
+        GetActorBounds(false, out _, out FVector extent);
+        double radius = Math.Min(extent.X, extent.Y);
+        if (this is not ACrop)
+        {
+            // The sample includes a grid-aligned square in the visual bounds. Reconstruct
+            // its rotated width without resizing the collision box used by navigation.
+            Mesh.GetLocalBounds(out _, out FVector max);
+            double halfSize = (Math.Round(Math.Max(max.X, max.Y) / 100) + BoundGap) * 100;
+            FVector axis = ActorTransform.TransformVector(new FVector(halfSize, 0, 0));
+            radius = Math.Max(radius, Math.Abs(axis.X) + Math.Abs(axis.Y));
+        }
+
+        // The landscape mask covers world coordinates from -10000 to +10000.
+        FVector location = ActorLocation;
+        FVector2D center = new((location.X + 10000) / 20000, (location.Y + 10000) / 20000);
+        double diameter = radius * OutlineDraw / 10000;
+        GroundMask.Draw(target, material, center, diameter);
     }
 
     private void RemoveOverlappingInteractables()

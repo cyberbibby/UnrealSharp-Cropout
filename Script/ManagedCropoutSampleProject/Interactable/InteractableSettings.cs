@@ -21,12 +21,4 @@ public partial class UInteractableSettings : UDeveloperSettings
     
     [UProperty(PropertyFlags.EditDefaultsOnly | PropertyFlags.Config), Category("Juice")]
     public partial TSoftObjectPtr<UCurveFloat> CropPopCurve { get; set; }
-
-    public Task LoadInteractableSettingsAsync()
-    {
-        List<FSoftObjectPath> objectsToLoad = new List<FSoftObjectPath>(2);
-        objectsToLoad.Add(RenderTarget.SoftObjectPath);
-        objectsToLoad.Add(DrawMaterial.SoftObjectPath);
-        return objectsToLoad.LoadAsync();
-    }
 }

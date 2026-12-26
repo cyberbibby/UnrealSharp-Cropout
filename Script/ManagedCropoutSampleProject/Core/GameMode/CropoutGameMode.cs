@@ -61,6 +61,11 @@ public partial class ACropoutGameMode : AGameModeBase, IResourceInterface
     public override void BeginPlay()
     {
         base.BeginPlay();
+        if (GetDefault<UInteractableSettings>().RenderTarget.LoadSynchronous() is { } groundMask)
+        {
+            RenderingLibrary.ClearRenderTarget2D(groundMask, FLinearColor.Black);
+        }
+
         UCropoutGameInstance gameInstance = World.GameInstanceAs<UCropoutGameInstance>();
         if (gameInstance.HasSave)
         {

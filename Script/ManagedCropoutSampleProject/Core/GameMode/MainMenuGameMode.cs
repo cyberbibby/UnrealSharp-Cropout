@@ -65,7 +65,7 @@ public partial class AMainMenuGameMode : AGameModeBase
         AIslandGenActor islandGenActor = UGameplayStatics.GetActorOfClass<AIslandGenActor>();
         ASpawner spawner = UGameplayStatics.GetActorOfClass<ASpawner>();
         
-        islandGenActor.InitializeFromSeed(new FRandomStream(28139));
+        islandGenActor.InitializeFromSeed(new FRandomStream(0));
         spawner.SpawnRandom();
     }
 }

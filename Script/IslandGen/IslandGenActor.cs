@@ -76,9 +76,33 @@ public partial class AIslandGenActor : ADynamicMeshActor
         SpawnPoints.Clear();
         
         SpawnIslands(spawnMarkers); 
+        UpdateGrassColour();
         
         _islandGenComplete = true;
         _onIslandGenCompleteDelegate?.Invoke();
+    }
+
+    private void UpdateGrassColour()
+    {
+        if (LandscapeParameterCollection == null)
+        {
+            return;
+        }
+
+        // The sample's inclusive island loop draws a radius and a unit vector per island.
+        // Replay those draws separately so the colour never changes the playable layout.
+        FRandomStream stream = new(Seed.InitialSeed);
+        for (int i = 0; i <= Islands; i++)
+        {
+            stream.GetFraction();
+            stream.GetUnitVector();
+        }
+
+        FLinearColor grass = MaterialLibrary.GetVectorParameterValue(LandscapeParameterCollection, "GrassColour");
+        MathLibrary.RGBIntoHSVComponents(grass, out _, out float saturation, out float value, out float alpha);
+        float hue = 102.999725f + 90f * stream.GetFraction();
+        MaterialLibrary.SetVectorParameterValue(LandscapeParameterCollection, "GrassColour",
+            MathLibrary.HSVtoRGB(hue, saturation, value, alpha));
     }
 
     private void SpawnIslands(bool spawnMarkers)

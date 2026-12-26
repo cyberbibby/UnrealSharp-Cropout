@@ -10,6 +10,7 @@ public partial class AResource : AInteractable, IResourceInterface
 {
     public AResource()
     {
+        OutlineDraw = 0.0f;
         ResourceAmount = 100;
         CollectionTime = 3;
         CollectionValue = 10;
