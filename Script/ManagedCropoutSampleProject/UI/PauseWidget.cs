@@ -72,10 +72,9 @@ public partial class UPauseWidget : UCommonActivatableWidget
     [UFunction]
     private void OnMainMenu(UCommonButtonBase buttonBase)
     {
-        UGameplayStatics.SetGamePaused(false);
-
         UCropoutGameInstance gameInstance = World.GameInstanceAs<UCropoutGameInstance>();
-        gameInstance.ClearSave(true);
+        // Keep the simulation paused during the transition so the snapshot stays current.
+        gameInstance.SaveBeforeReturningToMenu();
         gameInstance.OpenLevel(MainMenuLevel);
     }
 }

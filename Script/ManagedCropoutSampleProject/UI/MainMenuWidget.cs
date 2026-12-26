@@ -44,11 +44,10 @@ public partial class UMainMenuWidget : UCommonActivatableWidget
     {
         base.OnActivated();
         
-        BP_GetDesiredFocusTarget().SetFocus();
-
         UCropoutGameInstance gameInstance = (UCropoutGameInstance)GameInstance;
         _hasSave = gameInstance.HasSave;
         BTN_Continue.IsEnabled = _hasSave;
+        BP_GetDesiredFocusTarget().SetFocus();
 
         string platformName = UGameplayStatics.PlatformName;
         bool isIOSOrAndroid = platformName == "IOS" || platformName == "Android";
@@ -112,7 +111,7 @@ public partial class UMainMenuWidget : UCommonActivatableWidget
         }
         
         UPromptWidget promptWidget = _stack.PushWidget(PromptWidgetClass);
-        promptWidget.InitializeFrom(OverwriteGamePromptText, OnConfirmQuit, null);
+        promptWidget.InitializeFrom(QuitGamePromptText, OnConfirmQuit, null);
     }
 
     [UFunction]

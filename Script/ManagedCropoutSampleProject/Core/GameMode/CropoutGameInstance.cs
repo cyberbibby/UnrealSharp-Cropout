@@ -128,6 +128,18 @@ public partial class UCropoutGameInstance : UGameInstance, IGameInstance, IPlaye
         SaveGame();
     }
 
+    public void SaveBeforeReturningToMenu()
+    {
+        // The spawner publishes the first complete snapshot after populating the island.
+        if (!IsComplete(SaveObject))
+        {
+            return;
+        }
+
+        CaptureInteractables();
+        UpdateAllVillagers();
+    }
+
     private void CaptureInteractables()
     {
         SaveObject.Interactables.Clear();
@@ -253,7 +265,7 @@ public partial class UCropoutGameInstance : UGameInstance, IGameInstance, IPlaye
 
     public void LoadLevel()
     {
-        HasSave = true;
+        UGameplayStatics.OpenLevel(UGameplayStatics.GetCurrentLevelName());
     }
 
     public void BeginBuild(TSubclassOf<AInteractable> targetClass, IDictionary<EResourceType, int> resourceCost)
