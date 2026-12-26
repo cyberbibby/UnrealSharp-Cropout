@@ -51,7 +51,8 @@ public partial class UInitialCollectResource : UCropoutBaseTask
         UBTFunctionLibrary.SetBlackboardValueAsName(this, Key_ResourceTag, firstPawnTag);
         UBTFunctionLibrary.SetBlackboardValueAsClass(this, Key_ResourceClass, typeof(AResource));
 
-        if (controlledPawn is ACropoutVillager { Target: { } target } && target.IsValid())
+        if (controlledPawn is ACropoutVillager { Target: AResource target } &&
+            target.IsValid() && target.ActorHasTag(firstPawnTag) && !target.ActorHasTag("PlacementMode"))
         {
             UBTFunctionLibrary.SetBlackboardValueAsObject(this, Key_Resource, target);
         }

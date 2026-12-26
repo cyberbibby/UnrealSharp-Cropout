@@ -50,6 +50,11 @@ public partial class ABuilding : AInteractable
 
     public float ProgressConstruct(float investedTime)
     {
+        if (MeshList.Count == 0 || !ActorHasTag("Build") || BuildDifficulty <= 0)
+        {
+            return 0;
+        }
+
         ProgressionState += investedTime / BuildDifficulty;
         
         int newStage = MathLibrary.Floor(ProgressionState);

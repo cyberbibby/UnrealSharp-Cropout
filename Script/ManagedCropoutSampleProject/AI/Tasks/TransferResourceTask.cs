@@ -25,6 +25,12 @@ public partial class UTransferResourceTask : UCropoutBaseTask
             FinishExecute(false);
             return;
         }
+
+        if (giveToActor is ACropoutVillager { Quantity: > 0 })
+        {
+            FinishExecute(true);
+            return;
+        }
         
         if (takeFromActor is not IResourceSource source)
         {

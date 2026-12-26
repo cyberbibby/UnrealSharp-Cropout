@@ -97,31 +97,27 @@ public partial class ACropoutVillager : APawn, IVillager, IResourceSource, IReso
     // Read the Tag from the target and try to change jobs based on that tag name.
     public void Action(AActor? actor)
     {
-        if (actor == null || !actor.IsValid())
+        if (actor is not AInteractable || !actor.IsValid() || actor.ActorHasTag("PlacementMode") ||
+            actor.Tags.Count == 0 || !TryChangeJob(actor.Tags[0], actor))
         {
             return;
         }
-        
-        Target = actor;
-
-        if (actor.Tags.Count == 0)
-        {
-            return;
-        }
-        
-        ChangeJob(actor.Tags[0]);
 
         IGameInstance gameInstance = (IGameInstance) UGameplayStatics.GameInstance;
         gameInstance.UpdateAllVillagers();
     }
 
-    public void ChangeJob(FName newJob)
+    public void ChangeJob(FName newJob) => TryChangeJob(newJob, null);
+
+    private bool TryChangeJob(FName newJob, AActor? target)
     {
         if (!JobsDataTable.HasRow(newJob))
         {
-            return;
+            return false;
         }
-        
+
+        // A rejected order must leave both the current job and its target intact.
+        Target = target;
         CurrentJob = newJob;
         FJobs job = JobsDataTable.FindRow<FJobs>(CurrentJob);
         
@@ -130,6 +126,7 @@ public partial class ACropoutVillager : APawn, IVillager, IResourceSource, IReso
         
         ResetJobState();
         AssignVisuals(job, ++_jobRevision);
+        return true;
     }
 
     private int _jobRevision;
@@ -173,12 +170,15 @@ public partial class ACropoutVillager : APawn, IVillager, IResourceSource, IReso
     [UFunction]
     private void OnMontageFinished(FName notifyName)
     {
-        SetToolMesh(null);
+        // The work montage can finish after collection has already equipped the crate.
+        if (Quantity == 0)
+        {
+            SetToolMesh(null);
+        }
     }
 
     public void ReturnToDefaultBT()
     {
-        Target = null;
         ChangeJob("Idle");
     }
 

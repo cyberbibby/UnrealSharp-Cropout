@@ -16,6 +16,13 @@ public partial class UFarmingTask : UCropoutBaseTask
 
     public override void ReceiveExecuteAI(AAIController ownerController, APawn controlledPawn)
     {
+        // As after a harvest, fall through to the delivery branch on a retry.
+        if (controlledPawn is ACropoutVillager { Quantity: > 0 })
+        {
+            FinishExecute(false);
+            return;
+        }
+
         AActor cropActor = UBTFunctionLibrary.GetBlackboardValueAsActor(this, Crop);
         
         if (cropActor == null)
