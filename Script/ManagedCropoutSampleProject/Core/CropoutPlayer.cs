@@ -3,7 +3,6 @@ using ManagedCropoutSampleProject.Core.GameMode;
 using ManagedCropoutSampleProject.Interactable;
 using UnrealSharp;
 using UnrealSharp.Attributes;
-using UnrealSharp.CommonUI;
 using UnrealSharp.Core;
 using UnrealSharp.Core.Attributes;
 using UnrealSharp.CoreUObject;
@@ -871,15 +870,5 @@ public partial class ACropoutPlayer : APawn, IPlayer
         }
         
         _isInBuildMode = switchBuildMode;
-    }
-
-    public void AddUI(TSubclassOf<UCommonActivatableWidget> widget)
-    {
-        throw new NotImplementedException();
-    }
-
-    public void RemoveCurrentUILayer()
-    {
-        throw new NotImplementedException();
     }
 }

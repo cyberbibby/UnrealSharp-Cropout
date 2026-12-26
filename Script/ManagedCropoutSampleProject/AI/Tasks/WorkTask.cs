@@ -69,20 +69,20 @@ public partial class UWorkTask : UCropoutBaseTask
 
     private void CompleteCollection(AActor takeFromActor, AActor giveToActor)
     {
-        if (!giveToActor.IsValid() || giveToActor is not IResourceInterface giveToInterface)
+        if (!giveToActor.IsValid() || giveToActor is not IResourceReceiver receiver)
         {
             FinishExecute(false);
             return;
         }
         
-        if (!takeFromActor.IsValid() || takeFromActor is not IResourceInterface takeFromInterface)
+        if (!takeFromActor.IsValid() || takeFromActor is not IResourceSource source)
         {
             FinishExecute(false);
             return;
         }
         
-        takeFromInterface.RemoveResource(out KeyValuePair<EResourceType, int> resource);
-        giveToInterface.AddResource(resource);
+        source.RemoveResource(out KeyValuePair<EResourceType, int> resource);
+        receiver.AddResource(resource);
         
         FinishExecute(true);
     }

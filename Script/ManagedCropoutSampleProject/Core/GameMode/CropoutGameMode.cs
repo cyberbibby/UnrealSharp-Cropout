@@ -22,7 +22,7 @@ public delegate void FOnResourceChanged(EResourceType resourceType, int amount);
 public delegate void FOnUpdateVillagers(int villagerCount);
 
 [UClass]
-public partial class ACropoutGameMode : AGameModeBase, IResourceInterface
+public partial class ACropoutGameMode : AGameModeBase, IResourceReceiver
 {
     [UProperty(PropertyFlags.BlueprintAssignable)]
     public partial TMulticastDelegate<FOnResourceChanged> OnResourceChanged { get; set; }
@@ -291,11 +291,6 @@ public partial class ACropoutGameMode : AGameModeBase, IResourceInterface
         {
             EndGame(false);
         }
-    }
-    
-    public void RemoveResource(out KeyValuePair<EResourceType, int> resource)
-    {
-        throw new NotImplementedException();
     }
 
     public void AddResource(KeyValuePair<EResourceType, int> resource)

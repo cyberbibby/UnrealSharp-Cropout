@@ -26,20 +26,20 @@ public partial class UTransferResourceTask : UCropoutBaseTask
             return;
         }
         
-        if (takeFromActor is not IResourceInterface takeFromInterface)
+        if (takeFromActor is not IResourceSource source)
         {
             FinishExecute(false);
             return;
         }
         
-        if (giveToActor is not IResourceInterface giveToInterface)
+        if (giveToActor is not IResourceReceiver receiver)
         {
             FinishExecute(false);
             return;
         }
         
-        takeFromInterface.RemoveResource(out KeyValuePair<EResourceType, int> pair);
-        giveToInterface.AddResource(pair);
+        source.RemoveResource(out KeyValuePair<EResourceType, int> pair);
+        receiver.AddResource(pair);
         FinishExecute(true);
     }
 }

@@ -12,7 +12,7 @@ using UnrealSharp.Engine;
 namespace ManagedCropoutSampleProject.AI;
 
 [UClass]
-public partial class ACropoutVillager : APawn, IVillager, IResourceInterface
+public partial class ACropoutVillager : APawn, IVillager, IResourceSource, IResourceReceiver
 {
     [UProperty(DefaultComponent = true, RootComponent = true)]
     public partial UCapsuleComponent Capsule { get; set; }
@@ -176,11 +176,6 @@ public partial class ACropoutVillager : APawn, IVillager, IResourceInterface
         SetToolMesh(null);
     }
 
-    public float ProgressBuilding(float timeRemaining)
-    {
-        throw new NotImplementedException();
-    }
-
     public void ReturnToDefaultBT()
     {
         Target = null;
@@ -294,11 +289,6 @@ public partial class ACropoutVillager : APawn, IVillager, IResourceInterface
         Quantity = 0;
     }
 
-    public void RemoveTargetResource(KeyValuePair<EResourceType, int> resource)
-    {
-        throw new NotImplementedException();
-    }
-
     public void AddResource(KeyValuePair<EResourceType, int> resource)
     {
         ResourcesHeld = resource.Key;
@@ -317,16 +307,6 @@ public partial class ACropoutVillager : APawn, IVillager, IResourceInterface
         
         SetToolMesh(null);
         resource = new KeyValuePair<EResourceType, int>(cachedResource, cachedAmount);
-    }
-
-    public IDictionary<EResourceType, int> GetCurrentResources()
-    {
-        throw new NotImplementedException();
-    }
-
-    public bool CheckResource(EResourceType resourceType, out int amount)
-    {
-        throw new NotImplementedException();
     }
 
     private void SetToolMesh(UStaticMesh? mesh)

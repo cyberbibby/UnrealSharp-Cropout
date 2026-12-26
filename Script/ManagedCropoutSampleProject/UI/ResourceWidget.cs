@@ -48,9 +48,9 @@ public partial class UResourceWidget : UUserWidget
 
     public override void Construct()
     {
-        IResourceInterface resourceInterface = (IResourceInterface) World.GameMode;
+        ACropoutGameMode gameMode = World.GameModeAs<ACropoutGameMode>();
 
-        if (resourceInterface.CheckResource(_resourceType, out int newResourceValue))
+        if (gameMode.CheckResource(_resourceType, out int newResourceValue))
         {
             _currentResourceValue = newResourceValue;
             ResourceValue.Text = _currentResourceValue.ToString();

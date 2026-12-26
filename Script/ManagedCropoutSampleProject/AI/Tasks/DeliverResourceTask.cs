@@ -40,20 +40,20 @@ public partial class UDeliverResourceTask : UCropoutBaseTask
 
     private void CompleteDelivery(AActor takeFromActor, AActor giveToActor)
     {
-        if (!giveToActor.IsValid() || World.GameMode is not IResourceInterface giveToInterface)
+        if (!giveToActor.IsValid() || World.GameMode is not IResourceReceiver receiver)
         {
             FinishExecute(false);
             return;
         }
         
-        if (!takeFromActor.IsValid() || takeFromActor is not IResourceInterface takeFromInterface)
+        if (!takeFromActor.IsValid() || takeFromActor is not IResourceSource source)
         {
             FinishExecute(false);
             return;
         }
         
-        takeFromInterface.RemoveResource(out KeyValuePair<EResourceType, int> pair);
-        giveToInterface.AddResource(pair);
+        source.RemoveResource(out KeyValuePair<EResourceType, int> pair);
+        receiver.AddResource(pair);
         FinishExecute(true);
     }
 }

@@ -20,8 +20,5 @@ public partial interface IVillager
     public void PlayWorkAnim(float delay);
 
     [UFunction(FunctionFlags.BlueprintCallable)]
-    public float ProgressBuilding(float timeRemaining);
-
-    [UFunction(FunctionFlags.BlueprintCallable)]
     public void ReturnToDefaultBT();
 }

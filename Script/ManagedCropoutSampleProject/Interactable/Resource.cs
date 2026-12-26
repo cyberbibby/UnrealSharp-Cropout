@@ -6,7 +6,7 @@ using UnrealSharp.Engine;
 namespace ManagedCropoutSampleProject.Interactable;
 
 [UClass]
-public partial class AResource : AInteractable, IResourceInterface
+public partial class AResource : AInteractable, IResourceSource
 {
     public AResource()
     {
@@ -51,26 +51,6 @@ public partial class AResource : AInteractable, IResourceInterface
     public override float Interact()
     {
         return CollectionTime;
-    }
-
-    public void RemoveTargetResource(KeyValuePair<EResourceType, int> resource)
-    {
-        
-    }
-
-    public void AddResource(KeyValuePair<EResourceType, int> resource)
-    {
-        
-    }
-
-    public IDictionary<EResourceType, int> GetCurrentResources()
-    {
-        throw new NotImplementedException();
-    }
-
-    public bool CheckResource(EResourceType resourceType, out int amount)
-    {
-        throw new NotImplementedException();
     }
 
     public void RemoveResource(out KeyValuePair<EResourceType, int> resource)

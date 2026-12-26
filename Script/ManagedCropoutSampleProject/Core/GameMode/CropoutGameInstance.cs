@@ -5,7 +5,6 @@ using ManagedCropoutSampleProject.UI;
 using UnrealSharp;
 using UnrealSharp.Attributes;
 using UnrealSharp.AudioModulation;
-using UnrealSharp.CommonUI;
 using UnrealSharp.Core;
 using UnrealSharp.CoreUObject;
 using UnrealSharp.Engine;
@@ -20,7 +19,7 @@ public enum ETransitionType : byte
 }
 
 [UClass]
-public partial class UCropoutGameInstance : UGameInstance, IGameInstance, IPlayer
+public partial class UCropoutGameInstance : UGameInstance, IGameInstance
 {
     [UProperty(PropertyFlags.EditDefaultsOnly)]
     partial TSubclassOf<UTransitionWidget> TransitionWidget { get; set; }
@@ -268,24 +267,5 @@ public partial class UCropoutGameInstance : UGameInstance, IGameInstance, IPlaye
     public void LoadLevel()
     {
         UGameplayStatics.OpenLevel(UGameplayStatics.GetCurrentLevelName());
-    }
-
-    public void BeginBuild(TSubclassOf<AInteractable> targetClass, IDictionary<EResourceType, int> resourceCost)
-    {
-    }
-
-    public void SwitchBuildMode(bool switchBuildMode)
-    {
-        throw new NotImplementedException();
-    }
-
-    public void AddUI(TSubclassOf<UCommonActivatableWidget> widget)
-    {
-        throw new NotImplementedException();
-    }
-
-    public void RemoveCurrentUILayer()
-    {
-        throw new NotImplementedException();
     }
 }
