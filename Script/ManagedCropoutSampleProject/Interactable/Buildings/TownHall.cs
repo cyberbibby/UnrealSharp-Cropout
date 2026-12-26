@@ -11,6 +11,17 @@ public partial class ATownHall : ABuilding
         OutlineDraw = 1.25f;
     }
 
+    public override void ConstructionScript()
+    {
+        base.ConstructionScript();
+
+        const string collectionTag = "All Resources";
+        if (!ActorHasTag(collectionTag))
+        {
+            Tags.Add(collectionTag);
+        }
+    }
+
     public override void BeginPlay()
     {
         APlayerController playerController = UGameplayStatics.GetPlayerController(0);
