@@ -3,6 +3,16 @@
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
 
+UWorld* UGameFeatureAction_ManagedWorldAction::GetWorld() const
+{
+	if (UWorld* World = CurrentDispatchWorld.Get())
+	{
+		return World;
+	}
+
+	return Super::GetWorld();
+}
+
 void UGameFeatureAction_ManagedWorldAction::OnGameFeatureActivating(FGameFeatureActivatingContext& Context)
 {
 	FGameFeatureStateChangeContext ChangeContext(Context);
@@ -84,6 +94,7 @@ void UGameFeatureAction_ManagedWorldAction::OnGameFeatureDeactivating(FGameFeatu
 	{
 		if (UWorld* World = WeakWorld.Get())
 		{
+			TGuardValue<TWeakObjectPtr<UWorld>> WorldGuard(CurrentDispatchWorld, World);
 			K2_RemoveFromWorld(World);
 		}
 	}
@@ -111,6 +122,7 @@ void UGameFeatureAction_ManagedWorldAction::TryAddWorld(UWorld* World, const FGa
 	}
 
 	Data.ActiveWorlds.Add(WeakWorld);
+	TGuardValue<TWeakObjectPtr<UWorld>> WorldGuard(CurrentDispatchWorld, World);
 	K2_AddToWorld(World);
 }
 
@@ -124,6 +136,7 @@ void UGameFeatureAction_ManagedWorldAction::TryRemoveWorld(UWorld* World, FPerCo
 	const TWeakObjectPtr<UWorld> WeakWorld(World);
 	if (Data.ActiveWorlds.Remove(WeakWorld) > 0)
 	{
+		TGuardValue<TWeakObjectPtr<UWorld>> WorldGuard(CurrentDispatchWorld, World);
 		K2_RemoveFromWorld(World);
 	}
 }

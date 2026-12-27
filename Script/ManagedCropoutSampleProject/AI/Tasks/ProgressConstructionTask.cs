@@ -30,12 +30,11 @@ public partial class UProgressConstructionTask : UCropoutBaseTask
     {
         if (controlledPawn is ACropoutVillager villager && villager.IsValid())
         {
-            ABuilding? building = UBTFunctionLibrary.GetBlackboardValueAsActor(this, TargetBuild) as ABuilding
-                ?? villager.Target as ABuilding;
+            ABuilding? building = UBTFunctionLibrary.GetBlackboardValueAsActor(this, TargetBuild) as ABuilding;
             UCropoutBuildingExtensionSubsystem.FindSiteRule(building)?.NotifyBuilderStopped(villager);
         }
 
-        FinishAbort();
+        base.ReceiveAbortAI(ownerController, controlledPawn);
     }
 
     private void ContinueConstruction(ACropoutVillager villager, ABuilding building)

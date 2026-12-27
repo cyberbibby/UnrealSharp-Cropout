@@ -70,7 +70,11 @@ public sealed class FGFMonument_PlacementRule : ICropoutPlacementRule
 
     internal static int GetLiveVillagerCount(ACropoutGameMode gameMode)
     {
-        int count = gameMode.VillagerCount;
+        if (gameMode.VillagerCount > 0)
+        {
+            return gameMode.VillagerCount;
+        }
+
         UGameplayStatics.GetAllActorsOfClass<ACropoutVillager>(out IList<ACropoutVillager> villagers);
         int liveActors = 0;
         for (int i = 0; i < villagers.Count; i++)
@@ -81,6 +85,6 @@ public sealed class FGFMonument_PlacementRule : ICropoutPlacementRule
             }
         }
 
-        return Math.Max(count, liveActors);
+        return liveActors;
     }
 }

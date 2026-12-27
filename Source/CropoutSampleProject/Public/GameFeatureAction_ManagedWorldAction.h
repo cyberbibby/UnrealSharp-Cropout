@@ -21,6 +21,7 @@ class CROPOUTSAMPLEPROJECT_API UGameFeatureAction_ManagedWorldAction : public UG
 	GENERATED_BODY()
 
 public:
+	virtual UWorld* GetWorld() const override;
 	virtual void OnGameFeatureActivating(FGameFeatureActivatingContext& Context) override;
 	virtual void OnGameFeatureDeactivating(FGameFeatureDeactivatingContext& Context) override;
 
@@ -51,4 +52,5 @@ private:
 	void HandleWorldCleanup(UWorld* World, bool bSessionEnded, bool bCleanupResources, FGameFeatureStateChangeContext ChangeContext);
 
 	TMap<FGameFeatureStateChangeContext, FPerContextData> ContextData;
+	TWeakObjectPtr<UWorld> CurrentDispatchWorld;
 };
