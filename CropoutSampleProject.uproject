@@ -172,6 +172,10 @@
 		{
 			"Name": "ModularGameplay",
 			"Enabled": true
+		},
+		{
+			"Name": "GF_MonumentRequirement",
+			"Enabled": true
 		}
 	],
 	"TargetPlatforms": [

@@ -1,0 +1,26 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "GF_MonumentRequirement",
+	"Description": "Game Feature Plugin adding configurable 30-worker unlock, auto-rally, simultaneous construction, and live site status UI for the Strange Monument.",
+	"Category": "Game Features",
+	"CreatedBy": "CropoutSampleProject",
+	"CreatedByURL": "",
+	"DocsURL": "",
+	"MarketplaceURL": "",
+	"SupportURL": "",
+	"EnabledByDefault": true,
+	"CanContainContent": true,
+	"IsBetaVersion": false,
+	"IsExperimentalVersion": false,
+	"Installed": false,
+	"ExplicitlyLoaded": true,
+	"BuiltInInitialFeatureState": "Active",
+	"Plugins": [
+		{
+			"Name": "UnrealSharp",
+			"Enabled": true
+		}
+	]
+}
