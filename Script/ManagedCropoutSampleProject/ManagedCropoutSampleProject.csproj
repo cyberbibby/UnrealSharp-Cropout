@@ -8,5 +8,8 @@
   <ItemGroup>
     <ProjectReference Include="..\IslandGen\IslandGen.csproj" />
     <ProjectReference Include="..\CropoutSampleProject.Glue\CropoutSampleProject.Glue.csproj" />
+    <Reference Include="CropoutSampleProject">
+      <HintPath>..\..\Binaries\Managed\net10.0\CropoutSampleProject.dll</HintPath>
+    </Reference>
   </ItemGroup>
 </Project>
