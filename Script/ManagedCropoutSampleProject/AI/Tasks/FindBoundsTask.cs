@@ -1,4 +1,6 @@
-﻿using UnrealSharp.AIModule;
+﻿using ManagedCropoutSampleProject.Core.Extensions;
+using ManagedCropoutSampleProject.Interactable;
+using UnrealSharp.AIModule;
 using UnrealSharp.Attributes;
 using UnrealSharp.CoreUObject;
 using UnrealSharp.Engine;
@@ -30,6 +32,10 @@ public partial class UFindBoundsTask : UCropoutBaseTask
         target.GetActorBounds(true, out FVector origin, out FVector boxExtent);
 
         double bounds = double.Min(boxExtent.X, boxExtent.Y) + AdditionalBounds;
+        if (target is ABuilding building && UCropoutBuildingExtensionSubsystem.FindSiteRule(building) is { } siteRule)
+        {
+            bounds += siteRule.GetAdditionalConstructionBounds();
+        }
         
         UBTFunctionLibrary.SetBlackboardValueAsFloat(this, BlackBoardBounds, (float)bounds);
         FinishExecute(true);

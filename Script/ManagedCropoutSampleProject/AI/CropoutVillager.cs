@@ -8,6 +8,7 @@ using UnrealSharp.Attributes;
 using UnrealSharp.Core;
 using UnrealSharp.CoreUObject;
 using UnrealSharp.Engine;
+using UnrealSharp.ModularGameplay;
 
 namespace ManagedCropoutSampleProject.AI;
 
@@ -73,6 +74,8 @@ public partial class ACropoutVillager : APawn, IVillager, IResourceSource, IReso
 
     public override void BeginPlay()
     {
+        GetGameInstanceSubsystem<UGameFrameworkComponentManager>()?.AddReceiver(this);
+
         FVector offset = new FVector(0.0f, 0.0f, Capsule.ScaledCapsuleHalfHeight);
         AddActorWorldOffset(offset, false, out _, false);
 
@@ -164,6 +167,7 @@ public partial class ACropoutVillager : APawn, IVillager, IResourceSource, IReso
     {
         _jobRevision++;
         SystemLibrary.ClearAndInvalidateTimerHandle(ref _montageTimer);
+        GetGameInstanceSubsystem<UGameFrameworkComponentManager>()?.RemoveReceiver(this);
         base.EndPlay(endPlayReason);
     }
 

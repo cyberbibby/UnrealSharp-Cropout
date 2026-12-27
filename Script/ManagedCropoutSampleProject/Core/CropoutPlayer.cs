@@ -1,4 +1,5 @@
 using ManagedCropoutSampleProject.AI;
+using ManagedCropoutSampleProject.Core.Extensions;
 using ManagedCropoutSampleProject.Core.GameMode;
 using ManagedCropoutSampleProject.Interactable;
 using UnrealSharp;
@@ -9,6 +10,7 @@ using UnrealSharp.CoreUObject;
 using UnrealSharp.Engine;
 using UnrealSharp.EnhancedInput;
 using UnrealSharp.InputCore;
+using UnrealSharp.ModularGameplay;
 using UnrealSharp.NavigationSystem;
 using UnrealSharp.Niagara;
 
@@ -117,10 +119,18 @@ public partial class ACropoutPlayer : APawn, IPlayer
 
     public override void BeginPlay()
     {
+        GetGameInstanceSubsystem<UGameFrameworkComponentManager>()?.AddReceiver(this);
+
         UpdateZoom();
         SetupInput();
         SystemLibrary.SetTimer(this, "UpdateMovement", 0.01f, true);
         base.BeginPlay();
+    }
+
+    public override void EndPlay(EEndPlayReason endPlayReason)
+    {
+        GetGameInstanceSubsystem<UGameFrameworkComponentManager>()?.RemoveReceiver(this);
+        base.EndPlay(endPlayReason);
     }
 
     public override void Possessed(AController newController)
@@ -818,6 +828,12 @@ public partial class ACropoutPlayer : APawn, IPlayer
             return;
         }
 
+        UCropoutBuildingExtensionSubsystem? extensionSubsystem = GetWorldSubsystem<UCropoutBuildingExtensionSubsystem>();
+        if (extensionSubsystem != null && !extensionSubsystem.EvaluatePlacement(_targetSpawnClass, gameMode, out _))
+        {
+            return;
+        }
+
         AInteractable interactable = SpawnActor(_targetSpawnClass, BuildPreview.ActorTransform);
         interactable.SetProgressionState(0);
         // Spending the last food pushes the loss screen onto the same widget stack.
@@ -828,6 +844,7 @@ public partial class ACropoutPlayer : APawn, IPlayer
         }
         
         gameMode.PayForBuilding(_resourceCost);
+        extensionSubsystem?.NotifyBuildingPlaced(interactable, gameMode);
         UpdateBuildAsset();
     }
 

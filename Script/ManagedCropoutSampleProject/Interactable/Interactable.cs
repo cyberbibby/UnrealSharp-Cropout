@@ -3,6 +3,7 @@ using UnrealSharp.Attributes;
 using UnrealSharp.Core.Attributes;
 using UnrealSharp.CoreUObject;
 using UnrealSharp.Engine;
+using UnrealSharp.ModularGameplay;
 
 namespace ManagedCropoutSampleProject.Interactable;
 
@@ -68,12 +69,20 @@ public partial class AInteractable : AActor
 
     public override void BeginPlay()
     {
+        GetGameInstanceSubsystem<UGameFrameworkComponentManager>()?.AddReceiver(this);
+
         FLatentActionInfo actionInfo = new FLatentActionInfo();
         actionInfo.CallbackTarget = this;
         actionInfo.ExecutionFunction = nameof(SetupInteractable);
         SystemLibrary.DelayUntilNextTick(actionInfo);
         
         base.BeginPlay();
+    }
+
+    public override void EndPlay(EEndPlayReason endPlayReason)
+    {
+        GetGameInstanceSubsystem<UGameFrameworkComponentManager>()?.RemoveReceiver(this);
+        base.EndPlay(endPlayReason);
     }
 
     public override void ConstructionScript()

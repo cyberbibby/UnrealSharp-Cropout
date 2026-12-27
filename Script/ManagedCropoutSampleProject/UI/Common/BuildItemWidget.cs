@@ -1,10 +1,12 @@
 ﻿using ManagedCropoutSampleProject.Core;
+using ManagedCropoutSampleProject.Core.Extensions;
 using ManagedCropoutSampleProject.Core.GameMode;
 using ManagedCropoutSampleProject.Interactable;
 using UnrealSharp;
 using UnrealSharp.Attributes;
 using UnrealSharp.CommonUI;
 using UnrealSharp.Core.Attributes;
+using UnrealSharp.CoreUObject;
 using UnrealSharp.Engine;
 using UnrealSharp.UMG;
 
@@ -61,10 +63,42 @@ public partial class UBuildItemWidget : UCommonButtonBase
     public override void Construct()
     {
         ACropoutGameMode gameMode = World.GameModeAs<ACropoutGameMode>();
-        gameMode.OnResourceChanged += OnResourceChanged;
+        if (gameMode.IsValid())
+        {
+            gameMode.OnResourceChanged += OnResourceChanged;
+            gameMode.OnUpdateVillagers += OnVillagersUpdated;
+        }
+
+        UCropoutBuildingExtensionSubsystem? extensionSubsystem = GetWorldSubsystem<UCropoutBuildingExtensionSubsystem>();
+        if (extensionSubsystem != null)
+        {
+            extensionSubsystem.PlacementRulesChanged += CheckIfItemEnabled;
+        }
+
         CheckIfItemEnabled();
         
         base.Construct();
+    }
+
+    public override void Destruct()
+    {
+        if (World.IsValid())
+        {
+            ACropoutGameMode gameMode = World.GameModeAs<ACropoutGameMode>();
+            if (gameMode.IsValid())
+            {
+                gameMode.OnResourceChanged -= OnResourceChanged;
+                gameMode.OnUpdateVillagers -= OnVillagersUpdated;
+            }
+
+            UCropoutBuildingExtensionSubsystem? extensionSubsystem = GetWorldSubsystem<UCropoutBuildingExtensionSubsystem>();
+            if (extensionSubsystem != null)
+            {
+                extensionSubsystem.PlacementRulesChanged -= CheckIfItemEnabled;
+            }
+        }
+
+        base.Destruct();
     }
 
     public override void BP_OnClicked()
@@ -105,7 +139,12 @@ public partial class UBuildItemWidget : UCommonButtonBase
             Img_Icon.SetBrushFromSoftTexture(TableData.UIIcon);
         
             InteractableClass = await TableData.TargetClass.LoadAsync();
+            if (!this.IsValid())
+            {
+                return;
+            }
             BG.BrushColor = MathLibrary.Conv_ColorToLinearColor(TableData.TabColor);
+            CheckIfItemEnabled();
         }
         catch (Exception e)
         {
@@ -136,16 +175,43 @@ public partial class UBuildItemWidget : UCommonButtonBase
         CheckIfItemEnabled();
     }
 
+    [UFunction]
+    public void OnVillagersUpdated(int villagerCount)
+    {
+        CheckIfItemEnabled();
+    }
+
     void CheckIfItemEnabled()
     {
+        if (!this.IsValid() || !World.IsValid())
+        {
+            return;
+        }
+
         ACropoutGameMode gameMode = World.GameModeAs<ACropoutGameMode>();
-        
         if (!gameMode)
         {
             return;
         }
-        
-        _enableBuilding = gameMode.CanAfford(TableData.Cost);
+
+        bool canAfford = gameMode.CanAfford(TableData.Cost);
+        bool passesRules = true;
+        string requirementNote = string.Empty;
+
+        UCropoutBuildingExtensionSubsystem? extensionSubsystem = GetWorldSubsystem<UCropoutBuildingExtensionSubsystem>();
+        if (extensionSubsystem != null && InteractableClass.IsValid)
+        {
+            passesRules = extensionSubsystem.EvaluatePlacement(InteractableClass, gameMode, out requirementNote);
+        }
+
+        if (Txt_Title.IsValid())
+        {
+            Txt_Title.Text = string.IsNullOrEmpty(requirementNote)
+                ? TableData.Title
+                : $"{TableData.Title}\n{requirementNote}";
+        }
+
+        _enableBuilding = canAfford && passesRules;
         SetIsInteractionEnabled(_enableBuilding);
     }
 }

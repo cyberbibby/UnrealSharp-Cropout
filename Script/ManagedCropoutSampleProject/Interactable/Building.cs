@@ -1,4 +1,5 @@
-﻿using ManagedCropoutSampleProject.Core.GameMode;
+﻿using ManagedCropoutSampleProject.Core.Extensions;
+using ManagedCropoutSampleProject.Core.GameMode;
 using UnrealSharp.Attributes;
 using UnrealSharp.Core.Attributes;
 using UnrealSharp.CoreUObject;
@@ -55,10 +56,20 @@ public partial class ABuilding : AInteractable
             return 0;
         }
 
+        int lastStage = MeshList.Count - 1;
+        if (UCropoutBuildingExtensionSubsystem.FindSiteRule(this) is { } siteRule)
+        {
+            if (!siteRule.TryFilterConstructionProgress(investedTime, out float effectiveTime))
+            {
+                return Math.Max(0.01f, lastStage - ProgressionState);
+            }
+
+            investedTime = effectiveTime;
+        }
+
         ProgressionState += investedTime / BuildDifficulty;
         
         int newStage = MathLibrary.Floor(ProgressionState);
-        int lastStage = MeshList.Count - 1;
 
         if (newStage >= lastStage)
         {
