@@ -49,6 +49,15 @@ public partial class UBuildWidget : UCommonActivatableWidget
         playerPawn.DisableInput(OwningPlayerController);
         
         playerPawn.SwitchBuildMode(true);
+
+        int childCount = BuildItemsContainer.ChildrenCount;
+        for (int i = 0; i < childCount; i++)
+        {
+            if (BuildItemsContainer.GetChildAt(i) is UBuildItemWidget itemWidget)
+            {
+                itemWidget.RefreshItemState();
+            }
+        }
         
         base.OnActivated();
     }

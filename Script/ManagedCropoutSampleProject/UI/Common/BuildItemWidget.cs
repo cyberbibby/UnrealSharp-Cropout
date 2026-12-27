@@ -181,6 +181,11 @@ public partial class UBuildItemWidget : UCommonButtonBase
         CheckIfItemEnabled();
     }
 
+    public void RefreshItemState()
+    {
+        CheckIfItemEnabled();
+    }
+
     void CheckIfItemEnabled()
     {
         if (!this.IsValid() || !World.IsValid())

@@ -14,8 +14,12 @@ namespace GF_MonumentRequirement;
 public partial class UGFMonument_SiteComponent : UActorComponent, ICropoutConstructionSiteRule
 {
     private const double BuilderHeartbeatTimeoutSeconds = 1.6;
+    private const double EnRouteRetryIntervalSeconds = 1.0;
 
     private readonly Dictionary<ACropoutVillager, double> _activeBuilders = [];
+    private readonly Dictionary<ACropoutVillager, int> _pendingArrivalRetries = [];
+    private int _ringCursor;
+    private double _lastRetryCheckTime;
     private FTimerHandle _statusTimerHandle;
     private UWidgetComponent? _widgetComponent;
     private UGFMonument_StatusWidget? _statusWidget;
@@ -37,15 +41,41 @@ public partial class UGFMonument_SiteComponent : UActorComponent, ICropoutConstr
     {
         SystemLibrary.ClearAndInvalidateTimerHandle(ref _statusTimerHandle);
         _activeBuilders.Clear();
+        _pendingArrivalRetries.Clear();
         ActiveBuilderCount = 0;
         CurrentStatusText = string.Empty;
         DestroyStatusWidgetComponent();
         base.EndPlay(endPlayReason);
     }
 
+    public void TrackAutoRalliedVillagers(IEnumerable<ACropoutVillager> villagers)
+    {
+        foreach (ACropoutVillager villager in villagers)
+        {
+            if (villager.IsValid())
+            {
+                _pendingArrivalRetries[villager] = 3;
+            }
+        }
+    }
+
     public float GetAdditionalConstructionBounds()
     {
-        return GFMonumentConfigRegistry.Get(World).ExtraConstructionBounds;
+        float maxExtra = GFMonumentConfigRegistry.Get(World).ExtraConstructionBounds;
+        if (maxExtra <= 0.0f)
+        {
+            return 0.0f;
+        }
+
+        // Distribute builders across 3 concentric rings so 30 capsules do not collide on a single EQS circle.
+        int ring = _ringCursor++ % 3;
+        float factor = ring switch
+        {
+            0 => 0.35f,
+            1 => 0.68f,
+            _ => 1.0f
+        };
+        return maxExtra * factor;
     }
 
     public void NotifyBuilderWorking(ACropoutVillager villager)
@@ -56,6 +86,7 @@ public partial class UGFMonument_SiteComponent : UActorComponent, ICropoutConstr
             return;
         }
 
+        _pendingArrivalRetries.Remove(villager);
         _activeBuilders[villager] = SystemLibrary.GameTimeInSeconds;
         RefreshVisualStatus();
     }
@@ -101,12 +132,14 @@ public partial class UGFMonument_SiteComponent : UActorComponent, ICropoutConstr
             building.ActorHasTag("PlacementMode") || !building.ActorHasTag("Build"))
         {
             _activeBuilders.Clear();
+            _pendingArrivalRetries.Clear();
             ActiveBuilderCount = 0;
             CurrentStatusText = string.Empty;
             DestroyStatusWidgetComponent();
             return;
         }
 
+        RetryBumpedEnRouteBuilders(building);
         PruneBuilders();
         FGFMonumentConfig config = GFMonumentConfigRegistry.Get(World);
         int count = _activeBuilders.Count;
@@ -125,6 +158,72 @@ public partial class UGFMonument_SiteComponent : UActorComponent, ICropoutConstr
             int percent = Math.Clamp((int)Math.Floor((building.ProgressionState / lastStage) * 100.0f), 0, 100);
             CurrentStatusText = $"施工人数: {count} / {config.RequiredWorkers}（建造中 {percent}%）";
             _statusWidget?.SetStatusText(CurrentStatusText, new FLinearColor(0.35f, 1.0f, 0.45f, 1.0f));
+        }
+    }
+
+    private void RetryBumpedEnRouteBuilders(ABuilding building)
+    {
+        if (_pendingArrivalRetries.Count == 0)
+        {
+            return;
+        }
+
+        double now = SystemLibrary.GameTimeInSeconds;
+        if ((now - _lastRetryCheckTime) < EnRouteRetryIntervalSeconds)
+        {
+            return;
+        }
+        _lastRetryCheckTime = now;
+
+        FName idleJob = new("Idle");
+        FName buildJob = new("Build");
+        List<ACropoutVillager>? toRemove = null;
+        List<ACropoutVillager>? toRetry = null;
+
+        foreach (KeyValuePair<ACropoutVillager, int> entry in _pendingArrivalRetries)
+        {
+            ACropoutVillager villager = entry.Key;
+            if (!villager.IsValid())
+            {
+                toRemove ??= [];
+                toRemove.Add(villager);
+                continue;
+            }
+
+            if (villager.CurrentJob == buildJob && villager.Target == building)
+            {
+                continue;
+            }
+
+            if (villager.CurrentJob == idleJob && entry.Value > 0)
+            {
+                toRetry ??= [];
+                toRetry.Add(villager);
+            }
+            else
+            {
+                // Player manually reassigned to another job or retries exhausted.
+                toRemove ??= [];
+                toRemove.Add(villager);
+            }
+        }
+
+        if (toRemove != null)
+        {
+            for (int i = 0; i < toRemove.Count; i++)
+            {
+                _pendingArrivalRetries.Remove(toRemove[i]);
+            }
+        }
+
+        if (toRetry != null)
+        {
+            for (int i = 0; i < toRetry.Count; i++)
+            {
+                ACropoutVillager villager = toRetry[i];
+                _pendingArrivalRetries[villager] = _pendingArrivalRetries[villager] - 1;
+                villager.Action(building);
+            }
         }
     }
 

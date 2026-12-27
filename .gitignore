@@ -83,6 +83,7 @@ DerivedDataCache/*
 
 # Don't include launchSettings (contains local dev paths)
 /Script/Properties/launchSettings.json
+/Script/*/Properties/launchSettings.json
 /Script/ProjectGlue
 /Script/*.sln.projects.json
 /Script/*.RuntimeGlue/

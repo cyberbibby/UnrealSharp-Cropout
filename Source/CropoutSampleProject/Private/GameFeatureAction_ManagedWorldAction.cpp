@@ -20,6 +20,12 @@ void UGameFeatureAction_ManagedWorldAction::OnGameFeatureActivating(FGameFeature
 			this, &UGameFeatureAction_ManagedWorldAction::HandleGameInstanceWorldChanged, ChangeContext);
 	}
 
+	if (!Data.PostWorldInitHandle.IsValid())
+	{
+		Data.PostWorldInitHandle = FWorldDelegates::OnPostWorldInitialization.AddUObject(
+			this, &UGameFeatureAction_ManagedWorldAction::HandlePostWorldInitialization, ChangeContext);
+	}
+
 	if (!Data.WorldCleanupHandle.IsValid())
 	{
 		Data.WorldCleanupHandle = FWorldDelegates::OnWorldCleanup.AddUObject(
@@ -59,6 +65,12 @@ void UGameFeatureAction_ManagedWorldAction::OnGameFeatureDeactivating(FGameFeatu
 		Data->GameInstanceWorldChangedHandle.Reset();
 	}
 
+	if (Data->PostWorldInitHandle.IsValid())
+	{
+		FWorldDelegates::OnPostWorldInitialization.Remove(Data->PostWorldInitHandle);
+		Data->PostWorldInitHandle.Reset();
+	}
+
 	if (Data->WorldCleanupHandle.IsValid())
 	{
 		FWorldDelegates::OnWorldCleanup.Remove(Data->WorldCleanupHandle);
@@ -81,7 +93,7 @@ void UGameFeatureAction_ManagedWorldAction::OnGameFeatureDeactivating(FGameFeatu
 
 void UGameFeatureAction_ManagedWorldAction::TryAddWorld(UWorld* World, const FGameFeatureStateChangeContext& ChangeContext, FPerContextData& Data)
 {
-	if (!World || !World->IsGameWorld() || !World->GetGameInstance())
+	if (!World || !World->IsGameWorld() || !World->bIsWorldInitialized || !World->GetGameInstance())
 	{
 		return;
 	}
@@ -146,6 +158,14 @@ void UGameFeatureAction_ManagedWorldAction::HandleGameInstanceWorldChanged(UGame
 		{
 			TryAddWorld(NewWorld, ChangeContext, *Data);
 		}
+	}
+}
+
+void UGameFeatureAction_ManagedWorldAction::HandlePostWorldInitialization(UWorld* World, const UWorld::InitializationValues IVS, FGameFeatureStateChangeContext ChangeContext)
+{
+	if (FPerContextData* Data = ContextData.Find(ChangeContext))
+	{
+		TryAddWorld(World, ChangeContext, *Data);
 	}
 }
 

@@ -60,6 +60,12 @@ public sealed class FGFMonument_PlacementRule : ICropoutPlacementRule
         {
             villager.Action(placedBuilding);
         }
+
+        if (placedBuilding is ABuilding building &&
+            UCropoutBuildingExtensionSubsystem.FindSiteRule(building) is UGFMonument_SiteComponent siteComponent)
+        {
+            siteComponent.TrackAutoRalliedVillagers(candidates);
+        }
     }
 
     internal static int GetLiveVillagerCount(ACropoutGameMode gameMode)

@@ -38,6 +38,7 @@ private:
 	{
 		FDelegateHandle GameInstanceStartHandle;
 		FDelegateHandle GameInstanceWorldChangedHandle;
+		FDelegateHandle PostWorldInitHandle;
 		FDelegateHandle WorldCleanupHandle;
 		TSet<TWeakObjectPtr<UWorld>> ActiveWorlds;
 	};
@@ -46,6 +47,7 @@ private:
 	void TryRemoveWorld(UWorld* World, FPerContextData& Data);
 	void HandleGameInstanceStart(UGameInstance* GameInstance, FGameFeatureStateChangeContext ChangeContext);
 	void HandleGameInstanceWorldChanged(UGameInstance* GameInstance, UWorld* OldWorld, UWorld* NewWorld, FGameFeatureStateChangeContext ChangeContext);
+	void HandlePostWorldInitialization(UWorld* World, const UWorld::InitializationValues IVS, FGameFeatureStateChangeContext ChangeContext);
 	void HandleWorldCleanup(UWorld* World, bool bSessionEnded, bool bCleanupResources, FGameFeatureStateChangeContext ChangeContext);
 
 	TMap<FGameFeatureStateChangeContext, FPerContextData> ContextData;
